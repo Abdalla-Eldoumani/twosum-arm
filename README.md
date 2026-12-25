@@ -34,7 +34,7 @@ Press Enter, then 1 and 6 for the collision preset and 7 to watch both solvers. 
 `./two_sum_viz console` asks the same questions one line at a time and just prints the answers. On a PC it goes through the emulator:
 
     $ qemu-aarch64 ./two_sum_viz console
-    two-sum -- brute force O(n^2) and hash set O(n)
+    two-sum: brute force O(n^2) and hash set O(n)
     type an array and a target; each solver prints the pair it finds.
     how many elements (1 to 10): 4
     arr[0] = 2
