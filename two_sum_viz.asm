@@ -315,7 +315,7 @@ splash_box_t:   .string "╭─────────────────�
 splash_box_m:   .string "│         TWO-SUM, TRACED          │"
 splash_box_b:   .string "╰──────────────────────────────────╯"
 splash_l1:      .string "walk two-sum step by step in aarch64 assembly."
-splash_l2:      .string "brute force O(n^2) and hash set O(n), side by side,"
+splash_l2:      .string "brute force O(n^2), then hash set O(n) on the same list,"
 splash_l3:      .string "with colour and a narration panel."
 splash_l4:      .string "6 presets, manual input, adjustable speed."
 
