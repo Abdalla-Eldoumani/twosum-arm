@@ -1,34 +1,26 @@
-# two_sum_viz
-#
-# Native build on ARM hardware:
-#     make
-# Cross-compile from an x86 host:
-#     make cross
-# Run:
-#     make run                 the visualizer
-#     ./two_sum_viz console    the same solvers as plain text
-# A cross build is an aarch64 binary, so run it through QEMU:
-#     qemu-aarch64-static ./two_sum_viz
+# On 64-bit ARM Linux this builds and runs with the machine's own compiler. Anywhere else it
+# cross-compiles and runs under qemu-aarch64.
+ifeq ($(shell uname -m),aarch64)
+CC := gcc
+else
+CC := aarch64-linux-gnu-gcc
+RUN := qemu-aarch64
+endif
 
-CC = gcc
-CROSS_CC = aarch64-linux-gnu-gcc
-M4 = m4
-CFLAGS = -g
+.PHONY: run test clean
+.DELETE_ON_ERROR:
 
-.PHONY: all cross run clean
+two_sum_viz: two_sum_viz.s
+	$(CC) -static $< -o $@
 
-all: two_sum_viz
-
-two_sum_viz: two_sum_viz.asm
-	$(M4) $< > two_sum_viz.s
-	$(CC) $(CFLAGS) two_sum_viz.s -o $@
-
-cross:
-	$(M4) two_sum_viz.asm > two_sum_viz.s
-	$(CROSS_CC) -static two_sum_viz.s -o two_sum_viz
+two_sum_viz.s: two_sum_viz.asm
+	m4 $< > $@
 
 run: two_sum_viz
-	./two_sum_viz
+	$(RUN) ./two_sum_viz
+
+test: two_sum_viz
+	python3 tests/check.py $(RUN) ./two_sum_viz
 
 clean:
-	rm -f two_sum_viz.s two_sum_viz
+	rm -f two_sum_viz two_sum_viz.s
