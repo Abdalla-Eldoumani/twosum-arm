@@ -23,15 +23,13 @@ On Linux:
     cd twosum-arm
     make run
 
-On Windows, do the same inside WSL. On a Mac, use any Linux arm64 VM.
+On Windows, do the same inside WSL. On a Mac, use any Linux arm64 VM. If the machine itself is ARM, install `make m4 gcc` and the Makefile leaves out the cross compiler and `qemu-aarch64`.
 
-The Makefile cross-compiles on a PC and starts the program with `qemu-aarch64`. On an ARM machine it uses the normal compiler and no emulator, and the first line is only `sudo apt install make m4 gcc`.
-
-Press Enter, then 1 and 6 for the collision preset and 7 to watch both solvers. There are five more presets, or you can type in a list of your own. It needs a window of 80x24.
+Press Enter, then 1 and 6 for the collision preset and 7 to watch both solvers. You can also type in a list of your own. It needs a window of 80x24.
 
 ## Console mode
 
-`./two_sum_viz console` asks the same questions one line at a time and just prints the answers. On a PC it goes through the emulator:
+The word `console` skips the drawing. It asks the same questions and just prints the answers.
 
     $ qemu-aarch64 ./two_sum_viz console
     two-sum: brute force O(n^2) and hash set O(n)
