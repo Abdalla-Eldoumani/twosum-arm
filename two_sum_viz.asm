@@ -2,8 +2,8 @@
 // an animated visualizer, and the same two algorithms as plain text.
 // Project: https://github.com/Abdalla-Eldoumani/twosum-arm
 //
-// make cross && qemu-aarch64-static ./two_sum_viz            visualizer
-//               qemu-aarch64-static ./two_sum_viz console    plain text
+// make run                   builds it and starts the visualizer
+// ./two_sum_viz console      plain text, with qemu-aarch64 in front on a PC
 // In the playground, assemble and run with the args line "./two-sum",
 // or "./two-sum console" for the plain text path.
 // Menu: enter clears the splash, then 1 preset, 2 array, 3 target,
