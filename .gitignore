@@ -4,6 +4,7 @@ two_sum_viz
 *.o
 *.out
 *.exe
+__pycache__/
 
 # Debugger / linker droppings
 *.dSYM/
