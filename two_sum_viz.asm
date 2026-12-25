@@ -31,18 +31,18 @@ define(UI_ROLE_HOT, 7)
 define(UI_ROLE_BAD, 8)
 define(UI_ROLE_NODE, 9)
 
-// The canvas is a fixed 80x25: the frame is rows 1 and 25, the title
-// bar row 2, rules on rows 3 and 21, the standing line row 22, the
-// message row 23 that a rejected answer lands on, and the press-enter
-// prompt row 24. Screens own rows 4-20.
+// The canvas is a fixed 80x24: the frame is rows 1 and 24, the title
+// bar row 2, rules on rows 3 and 21, the standing line row 22, and the
+// message row 23, which a rejected answer, the colour key and the
+// press-enter prompt take turns on. Screens own rows 4-20.
 define(TITLE_ROW, 2)
 define(RULE_TOP, 3)
 define(BODY_TOP, 4)
 define(RULE_BOTTOM, 21)
 define(FOOTER_ROW, 22)
 define(NOTICE_ROW, 23)
-define(PROMPT_ROW, 24)
-define(FRAME_BOTTOM, 25)
+define(PROMPT_ROW, 23)
+define(FRAME_BOTTOM, 24)
 
 // Where an input screen confirms an answer: the same row its prompt
 // sat on, so "saved." replaces the question instead of chasing it.
@@ -3199,6 +3199,7 @@ cib_done:
 wait_enter:
         stp     fp, lr, [sp, -16]!
         mov     fp, sp
+        bl      clear_notice
         mov     w0, PROMPT_ROW
         mov     w1, 4
         mov     w2, UI_ROLE_FAINT
