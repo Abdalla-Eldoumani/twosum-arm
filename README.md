@@ -1,6 +1,6 @@
 # two-sum
 
-The two-sum problem asks which two numbers in a list add up to a target. This program, written in ARM64 assembly, solves it twice on the same list, first by trying every pair and then with a hash table, and draws each comparison in your terminal as it makes it.
+The two-sum problem asks which two numbers in a list add up to a target. This ARM64 assembly program solves it by trying every pair, solves it again with a hash table, and draws each step in your terminal.
 
 You can [run it in a browser](https://aarch64-playground.com/playground?example=two-sum) with nothing to install.
 
@@ -46,13 +46,13 @@ Press Enter, then 1 and 6 for the collision preset and 7 to watch both solvers. 
     hash set:     arr[0] (2) + arr[1] (7) = 9   probes: 3
     brute force checks every pair; the hash set trades a table for the loop.
 
-`make test` types 300 random lists into it and compares what both solvers say with plain Python. Then it plays the six presets on screen and checks that the drawing ends on the same answers.
+`make test` feeds it 300 random lists and compares what both solvers say with plain Python. Then it plays the six presets on screen and checks that the drawing ends on the same answers.
 
 ## Small print
 
 A list stops at 10 numbers from -99 to 999, because that's what fits across the screen. If more than one pair adds up, the two solvers can name different ones. Trying every pair finds the first in reading order, and the hash table stops at the first number whose partner it has already seen.
 
-The frame and the colours come from [dsav](https://github.com/Abdalla-Eldoumani/dsav), a bigger visualizer I made.
+The frame and the colours come from [dsav](https://github.com/Abdalla-Eldoumani/dsav), another visualizer I built.
 
 ## License
 
