@@ -25,7 +25,7 @@ On Linux:
 
 On Windows, do the same inside WSL. On a Mac, use any Linux arm64 VM. If the machine itself is ARM, install `make m4 gcc` and the Makefile leaves out the cross compiler and `qemu-aarch64`.
 
-Press Enter, then 1 and 6 for the collision preset and 7 to watch both solvers. You can also type in a list of your own. It needs a window of 80x24.
+Press Enter to start. Type 1 and then 6 for the collision preset, press Enter again to get back to the menu, and type 7 to watch both solvers. You can also type in a list of your own. It needs a window of 80x24.
 
 ## Console mode
 
