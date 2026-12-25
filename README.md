@@ -29,26 +29,16 @@ Press Enter to start. Type 1 and then 6 for the collision preset, press Enter ag
 
 ## Console mode
 
-The word `console` skips the drawing. It asks the same questions and just prints the answers.
+The word `console` skips the drawing. It asks the same questions and just prints the answers. Run `qemu-aarch64 ./two_sum_viz console`, give it 2, 7, 11 and 15 with a target of 9, and it says this.
 
-    $ qemu-aarch64 ./two_sum_viz console
-    two-sum: brute force O(n^2) and hash set O(n)
-    type an array and a target; each solver prints the pair it finds.
-    how many elements (1 to 10): 4
-    arr[0] = 2
-    arr[1] = 7
-    arr[2] = 11
-    arr[3] = 15
-    target sum (-9999 to 9999): 9
     brute force:  arr[0] (2) + arr[1] (7) = 9   comparisons: 1
     hash set:     arr[0] (2) + arr[1] (7) = 9   probes: 3
-    brute force checks every pair; the hash set trades a table for the loop.
 
 `make test` feeds it 300 random lists and compares what both solvers say with plain Python. Then it plays the six presets on screen and checks that the drawing ends on the same answers.
 
 ## Small print
 
-A list stops at 10 numbers from -99 to 999, because that's what fits across the screen. If more than one pair adds up, the two solvers can name different ones. Trying every pair finds the first in reading order, and the hash table stops at the first number whose partner it has already seen.
+A list stops at 10 numbers from -99 to 999, because that's what fits across the screen. If more than one pair adds up, the two solvers can name different ones.
 
 The frame and the colours come from [dsav](https://github.com/Abdalla-Eldoumani/dsav), another visualizer I built.
 
