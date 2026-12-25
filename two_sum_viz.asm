@@ -62,6 +62,19 @@ define(TARGET_MAX, 9999)
 // reported as out of range rather than as junk.
 define(DIGIT_MAX, 9)
 
+// What catch_signals needs. libc has all of it too, but the playground
+// checks every libc name a program mentions, used or not.
+define(SYS_IOCTL, 29)
+define(SYS_WRITE, 64)
+define(SYS_KILL, 129)
+define(SYS_RT_SIGACTION, 134)
+define(SYS_GETPID, 172)
+define(TCGETS, 0x5401)
+define(TERMIOS_CC, 16)                      // c_line, then the control characters, 20 bytes
+define(SA_NODEFER, 0x40000000)
+define(SA_RESETHAND, 0x80000000)
+define(SIGSET_BYTES, 8)
+
 // The palette, by role rather than by name. These are 256-colour SGR
 // escapes; printf treats them as any other text, so drawing is just a
 // sequence of printfs with the right control bytes mixed in.
@@ -91,6 +104,17 @@ seq_bold:       .string "\x1b[1m"
 seq_hide:       .string "\x1b[?25l"
 seq_show:       .string "\x1b[?25h"
 fmt_move:       .string "\x1b[%d;%dH"
+
+// What a run that is cut short still owes the terminal: plain colours,
+// the cursor, and a clean line under the frame for the shell.
+seq_leave:      .ascii "\x1b[0m\x1b[?25h\x1b[FRAME_BOTTOM;1H\n"
+seq_leave_len = . - seq_leave
+
+// HUP INT QUIT ILL TRAP ABRT BUS FPE SEGV PIPE TERM
+fatal_signals:  .byte 1, 2, 3, 4, 5, 6, 7, 8, 11, 13, 15, 0
+
+        .balign 8
+fatal_action:   .dword on_fatal_signal, SA_RESETHAND | SA_NODEFER, 0, 0
 
 // Role -> escape, indexed by the UI_ROLE_* numbers. A table rather
 // than a branch, so a caller can hold a role in a register and hand
@@ -339,6 +363,8 @@ hash_used:      .skip HASH_SIZE
 anim_delay:     .skip 4
 tok_buf:        .skip 32
 line_open:      .skip 4                     // 1 after an answer, until the rest of its line is read
+        .balign 8
+termios_buf:    .skip 64
 
 // 1 once the console path has taken over. The three helpers that
 // paint a prompt or a complaint read it and stay in plain text, so
@@ -391,6 +417,7 @@ main:
         ret
 
 main_visual:
+        bl      catch_signals
         bl      draw_splash
 
 main_loop:
@@ -2764,6 +2791,60 @@ show_cursor_call:
         bl      printf
         ldp     fp, lr, [sp], 16
         ret
+
+
+// catch_signals sends everything that ends the program early, Ctrl-C
+// and a crash included, to on_fatal_signal. It does nothing when the
+// output is not a terminal, and nothing in the playground, which has no
+// signals and stops a program that asks for one. The playground's
+// terminal is the only kind that reports no control characters at all.
+catch_signals:
+        mov     x0, 1
+        mov     x1, TCGETS
+        ldr     x2, =termios_buf
+        mov     x8, SYS_IOCTL
+        svc     0
+        cbnz    x0, cs_done
+
+        ldr     x9, =termios_buf
+        ldp     x0, x1, [x9, TERMIOS_CC]
+        ldr     w2, [x9, TERMIOS_CC + 16]
+        orr     x0, x0, x1
+        orr     x0, x0, x2
+        cbz     x0, cs_done
+
+        ldr     x9, =fatal_signals
+cs_next:
+        ldrb    w0, [x9], 1
+        cbz     w0, cs_done
+        ldr     x1, =fatal_action
+        mov     x2, 0
+        mov     x3, SIGSET_BYTES
+        mov     x8, SYS_RT_SIGACTION
+        svc     0
+        b       cs_next
+cs_done:
+        ret
+
+
+// on_fatal_signal gives the screen back and sends the signal again. Its
+// default action is back by then, so the program ends the way it would
+// have ended anyway. It writes with a system call because printf may be
+// the thing that was interrupted.
+//
+// Input:  w0 = signal number
+on_fatal_signal:
+        mov     w19, w0
+        mov     x0, 1
+        ldr     x1, =seq_leave
+        mov     x2, seq_leave_len
+        mov     x8, SYS_WRITE
+        svc     0
+        mov     x8, SYS_GETPID
+        svc     0
+        mov     w1, w19
+        mov     x8, SYS_KILL
+        svc     0
 
 
 // move_cursor positions the cursor at (row, col) using a CSI H
