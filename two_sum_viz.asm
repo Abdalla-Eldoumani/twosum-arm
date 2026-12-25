@@ -338,6 +338,7 @@ hash_idx:       .skip HASH_SIZE * 4
 hash_used:      .skip HASH_SIZE
 anim_delay:     .skip 4
 tok_buf:        .skip 32
+line_open:      .skip 4                     // 1 after an answer, until the rest of its line is read
 
 // 1 once the console path has taken over. The three helpers that
 // paint a prompt or a complaint read it and stay in plain text, so
@@ -3054,6 +3055,8 @@ read_token:
         b       rt_done
 rt_ok:
         mov     w0, 1
+        ldr     x9, =line_open
+        str     w0, [x9]
 rt_done:
         ldp     fp, lr, [sp], 16
         ret
@@ -3207,7 +3210,16 @@ wait_enter:
         bl      ui_text
         mov     x0, 0
         bl      fflush
+
+        // scanf leaves the enter after an answer unread. When a run
+        // follows another pause there is no answer in between, and
+        // dropping a line here would ask for enter twice.
+        ldr     x9, =line_open
+        ldr     w10, [x9]
+        str     wzr, [x9]
+        cbz     w10, we_wait
         bl      clear_input_buffer
-        bl      getchar
+we_wait:
+        bl      clear_input_buffer
         ldp     fp, lr, [sp], 16
         ret
