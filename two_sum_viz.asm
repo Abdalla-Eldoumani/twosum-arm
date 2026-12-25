@@ -1,4 +1,4 @@
-// two_sum_viz.asm -- the two-sum problem in ARMv8 AArch64 assembly:
+// two_sum_viz.asm solves the two-sum problem in ARMv8 AArch64 assembly:
 // an animated visualizer, and the same two algorithms as plain text.
 // Project: https://github.com/Abdalla-Eldoumani/twosum-arm
 //
@@ -51,7 +51,7 @@ define(STATUS_ROW, 20)
 // Array cells are drawn five columns wide, so a value outside this
 // range would spill into its neighbour. The target gets a wider
 // range because it is only ever printed as plain text, and both
-// ranges keep target - arr[i] far away from a 32-bit wrap.
+// ranges keep target - arr[i] far away from 32-bit overflow.
 define(VALUE_MIN, -99)
 define(VALUE_MAX, 999)
 define(TARGET_MIN, -9999)
@@ -75,8 +75,8 @@ define(SA_NODEFER, 0x40000000)
 define(SA_RESETHAND, 0x80000000)
 define(SIGSET_BYTES, 8)
 
-// The palette, by role rather than by name. These are 256-colour SGR
-// escapes; printf treats them as any other text, so drawing is just a
+// The palette, by role rather than by name. These are 256-colour escape
+// codes; printf treats them as any other text, so drawing is just a
 // sequence of printfs with the right control bytes mixed in.
         .data
 th_fg_text:     .string "\x1b[38;5;189m"   // body text
@@ -140,7 +140,7 @@ app_sub:        .string "two-sum, traced in ARMv8 assembly"
 ui_dot:         .string "  ·  "
 
 // Screen names for the title bar, and the same words again as menu
-// entries where they fit -- one string, both places.
+// entries where they fit: one string, both places.
 nm_home:        .string "home"
 nm_presets:     .string "presets"
 nm_preset:      .string "preset"
@@ -159,7 +159,7 @@ grp_input:      .string "INPUT"
 grp_run:        .string "RUN"
 grp_presets:    .string "PRESETS"
 
-// One line of context each, so the menu teaches before a key is spent.
+// One line of context under each menu entry.
 sub_preset:     .string "six arrays and targets worth watching"
 sub_array:      .string "type your own, 1 to 10 values"
 sub_target:     .string "the sum a pair has to make"
@@ -193,8 +193,8 @@ pre_txt5:       .string "arr=[3,3,4,7,1,8]      target=10"
 pre_txt6:       .string "arr=[0,16,32,48,33]    target=49"
 
 // Each preset_table row is 24 bytes: 8-byte pointer to the array,
-// 4-byte length, 4-byte target, 8 bytes of padding to keep the next
-// row 8-aligned. The stride lets us index with one multiply.
+// 4-byte length, 4-byte target, 8 bytes of padding. Every row is the
+// same size (the stride), so one multiply finds any row.
 preset_d1:      .word 2, 7, 11, 15
 preset_d2:      .word -3, 4, 1, -1
 preset_d3:      .word 5, 5
@@ -231,8 +231,7 @@ prompt_speed:   .string "animation delay in ms (100 to 3000): "
 prompt_choose:  .string "choose "
 prompt_cont:    .string "press enter to continue"
 
-// The standing line on row 22: what this screen expects, and one
-// thing worth knowing about it.
+// The standing line on row 22: what this screen expects, and one hint.
 hint_home:      .string "type a number and press enter  ·  new here?  1, then 7"
 hint_presets:   .string "1 to 6 loads a preset  ·  0 keeps what you have"
 hint_manual:    .string "values run from -99 to 999  ·  that is what a cell has room for"
@@ -256,14 +255,13 @@ err_range:      .string "%d is out of range.  enter a value from %d to %d."
 phase_brute:    .string "check every pair (i, j) with i < j"
 phase_hash:     .string "for each i, look up target - arr[i]"
 
-// The card that turns a pretty animation into a lesson: what the run
-// costs in the three cases and in memory. Labels dim, the three time
-// bounds in the roles the cells use for settled, working, and worst.
+// Cost card: what the run costs in the three cases and in memory. Labels
+// dim, the three time bounds in the roles the cells use for settled,
+// working, and worst.
 cx_brute:       .string "\x1b[38;5;146mbest \x1b[38;5;157mO(1)   \x1b[38;5;146mavg \x1b[38;5;223mO(n^2)   \x1b[38;5;146mworst \x1b[38;5;211mO(n^2)   \x1b[38;5;146mspace \x1b[38;5;111mO(1)\x1b[0m"
 cx_hash:        .string "\x1b[38;5;146mbest \x1b[38;5;157mO(n)   \x1b[38;5;146mavg \x1b[38;5;223mO(n)     \x1b[38;5;146mworst \x1b[38;5;211mO(n^2)   \x1b[38;5;146mspace \x1b[38;5;111mO(n)\x1b[0m"
 
-// Panel rules. The name rides in the rule the way a titled box would
-// carry it, and each one is 74 columns so it stops short of the frame.
+// Panel rules. Each is 74 columns, so it stops short of the frame.
 sec_array:      .string "── array ─────────────────────────────────────────────────────────────────"
 sec_hash:       .string "── hash table  ·  slot = val & 0x0F, then probe forward ──────────────────"
 sec_trace:      .string "── trace ─────────────────────────────────────────────────────────────────"
@@ -293,8 +291,7 @@ narr_hs_result:      .string "result: arr[%d] (%d) + arr[%d] (%d) = %d.  probes:
 stats_bf_fmt:   .string "\x1b[38;5;146mcomparisons \x1b[38;5;189m%-3d\x1b[38;5;146m of \x1b[38;5;189m%-3d\x1b[38;5;146m  worst case n(n-1)/2\x1b[0m"
 stats_hs_fmt:   .string "\x1b[38;5;146mprobes \x1b[38;5;189m%-4d\x1b[38;5;146m  inserts \x1b[38;5;189m%-4d\x1b[0m"
 
-// State block on the home screen -- three lines (array, target,
-// speed) instead of one cramped line. Shows the actual array values.
+// State block on the home screen: array, target, and speed, one line each.
 state_lbl_arr:  .string "array:   "
 state_lbl_tgt:  .string "target:  "
 state_lbl_spd:  .string "speed:   "
@@ -319,8 +316,8 @@ splash_box_m:   .string "│         TWO-SUM, TRACED          │"
 splash_box_b:   .string "╰──────────────────────────────────╯"
 splash_l1:      .string "walk two-sum step by step in aarch64 assembly."
 splash_l2:      .string "brute force O(n^2) and hash set O(n), side by side,"
-splash_l3:      .string "with colour, carets, and a narration panel."
-splash_l4:      .string "6 presets, manual input, adjustable speed.  MIT licensed."
+splash_l3:      .string "with colour and a narration panel."
+splash_l4:      .string "6 presets, manual input, adjustable speed."
 
 fmt_int:        .string "%d"
 fmt_token:      .string "%15s"
@@ -334,11 +331,11 @@ caret_s:        .string "^"
 lbl_i_s:        .string "i"
 lbl_j_s:        .string "j"
 
-// The console path. Started by "./two_sum_viz console", it runs the
-// same two algorithms over the same input and prints plain lines --
-// no cursor moves, no colour, nothing a pipe or a log would mangle.
+// The console path. Started by "./two_sum_viz console", it runs the same two
+// algorithms over the same input and prints plain lines: no cursor moves, no
+// colour, nothing a pipe or a log would mangle.
 arg_console:    .string "console"
-con_line_1:     .string "two-sum -- brute force O(n^2) and hash set O(n)\n"
+con_line_1:     .string "two-sum: brute force O(n^2) and hash set O(n)\n"
 con_line_2:     .string "type an array and a target; each solver prints the pair it finds.\n"
 con_bf_found:   .string "brute force:  arr[%d] (%d) + arr[%d] (%d) = %d   comparisons: %d\n"
 con_bf_none:    .string "brute force:  no pair sums to %d   comparisons: %d\n"
@@ -367,8 +364,8 @@ line_open:      .skip 4                     // 1 after an answer, until the rest
 termios_buf:    .skip 64
 
 // 1 once the console path has taken over. The three helpers that
-// paint a prompt or a complaint read it and stay in plain text, so
-// the same hardened reader serves both paths.
+// paint a prompt or a complaint read it and stay in plain text, so the same
+// reader serves both paths.
 console_mode:   .skip 4
 
 // Where the live prompt sits and what it says, so a rejected answer
@@ -386,7 +383,7 @@ prompt_arg:     .skip 4
 
 
 // main seeds the animation delay, clears the "array set" and "target
-// set" flags, and then picks a face. Started as "two_sum_viz console"
+// set" flags, and then picks a mode. Started as "two_sum_viz console"
 // it runs the solver as plain lines and returns; started with no
 // arguments it drops into the menu loop, and each menu option is a
 // short helper that returns here. The loop exits only on option 0.
@@ -511,10 +508,9 @@ ica_no:
 
 
 // console_main is the whole program without the screen: two lines of
-// banner, the same prompts the visualizer asks (same reader, same
-// bounds, same complaints), then both algorithms over the same input,
-// one labelled line each. Nothing here emits an escape byte, so the
-// output survives a pipe, a log, or a plain console pane.
+// banner, the same prompts the visualizer asks, through the same reader, then
+// both algorithms over the same input, one labelled line each. Nothing here
+// emits an escape byte, so the output survives a pipe.
 //
 // Output: w0 = exit code
 console_main:
@@ -683,10 +679,10 @@ cbf_done:
 
 // chs_lookup walks the table from val's slot until it meets val or an
 // empty slot, and hands back where it stopped. The running probe
-// count goes in and comes back out, so the lookup walk and the insert
-// walk add up to one honest number. ARRAY_MAX is below HASH_SIZE, so
-// an empty slot always exists and the walk always terminates. Leaf
-// function, no calls, so it needs no frame.
+// count goes in and comes back out, so the lookup walk and the insert walk
+// add up to one total. ARRAY_MAX is below HASH_SIZE, so an empty slot always
+// exists and the walk always terminates. Leaf function, no calls, so it needs
+// no frame.
 //
 // Input:  w0 = val
 //         w1 = probes so far
@@ -790,8 +786,8 @@ chs_outer:
 chs_insert:
         // No match yet. Record (val, i) unless val is already in the
         // table, in which case the index sitting there is the earlier
-        // one and it stays -- the rule the visualizer follows too, so
-        // a repeated value names the same index on both paths.
+        // one and it stays; the visualizer follows the same rule, so a
+        // repeated value names the same index on both paths.
         mov     w0, w23
         mov     w1, w25
         bl      chs_lookup
@@ -828,8 +824,8 @@ chs_done:
 // draw_splash paints a one-time welcome screen on startup: the
 // frame, a boxed title, four lines of description, and the hint to
 // press enter.  It blocks on the user's keypress and returns so
-// main_loop can take over.  Running it again would look fine, but we
-// only call it once -- on menu returns the home screen stands alone.
+// main_loop can take over. Called once, at startup: menu returns land on the
+// home screen.
 draw_splash:
         stp     fp, lr, [sp, -16]!
         mov     fp, sp
@@ -892,9 +888,7 @@ draw_splash:
 
 
 // draw_legend_bf and draw_legend_hs paint the colour key on the
-// message row of a run screen.  The escapes that fill each swatch are
-// baked into the string itself, so one printf renders the whole key
-// and the swatches are the same fills the cells get.
+// message row of a run screen.
 draw_legend_bf:
         stp     fp, lr, [sp, -16]!
         mov     fp, sp
@@ -1010,8 +1004,7 @@ draw_main_menu:
 
 
 // menu_entry draws one menu line: the number in its own colour, the
-// name, then the quiet blurb that says what the thing is before a
-// keystroke is spent on it.
+// name, then the blurb saying what the entry does.
 //
 // Input:  w0 = row, x1 = number, x2 = name, x3 = blurb
 menu_entry:
@@ -1169,8 +1162,8 @@ draw_tagline:
         ret
 
 
-// draw_footer writes the standing line under the bottom rule: what
-// the screen expects next, and one thing worth knowing about it.
+// draw_footer writes the standing line under the bottom rule: what the screen
+// expects next, and one hint.
 //
 // Input:  x0 = hint text
 draw_footer:
@@ -1197,11 +1190,9 @@ draw_footer:
 
 
 // draw_state_block paints a three-line summary of current state at
-// rows 17 / 18 / 19 -- array contents, target, animation speed. The
+// rows 17 / 18 / 19 (array contents, target, animation speed). The
 // labels are dim and the values plain, so the block reads as a
-// readout rather than competing with the menu entries. The array is
-// printed element by element with commas, so the user sees exactly
-// what got loaded (from a preset or from manual entry).
+// readout rather than competing with the menu entries.
 draw_state_block:
         stp     fp, lr, [sp, -32]!
         mov     fp, sp
@@ -1301,7 +1292,7 @@ dsb_speed:
         ret
 
 
-// set_from_preset shows six canned (array, target) pairs and copies
+// set_from_preset shows six ready-made (array, target) pairs and copies
 // the chosen one into shared state. Option 0 cancels.
 set_from_preset:
         stp     fp, lr, [sp, -16]!
@@ -1375,8 +1366,8 @@ set_from_preset:
         cbz     w0, sfp_cancel
 
         // Look up the chosen row: &preset_table + (choice - 1) * 24.
-        // Each row holds (pointer, length, target), so we pass
-        // &row[0], &row[8], &row[12] to apply_preset.
+        // Each row holds (pointer, length, target), so we pass the
+        // pointer stored at row[0], then &row[8] and &row[12].
         sub     w0, w0, 1
         mov     w9, PRESET_STRIDE
         mul     w0, w0, w9
@@ -1396,7 +1387,7 @@ sfp_cancel:
 
 // apply_preset copies one preset into shared state. The copy loop
 // has no bl call inside it, so scratch registers survive iteration
-// to iteration without any spills.
+// to iteration without being saved to the stack.
 //
 // Input:  x0 = data pointer (length * 4 bytes)
 //         x1 = &length
@@ -1622,17 +1613,17 @@ er_done:
 // draw_array paints the array row, optional i/j pointer carets
 // beneath it, and picks per-cell colours based on the mode. Rows
 // 6-10 of the terminal are ours:
-//   row 6   section label "ARRAY"
+//   row 6   section label "array"
 //   row 7   index row      " [0]  [1]  [2] ... "
 //   row 8   value row      "[ 42][  7][ 11] ..."
 //   row 9   caret row      "   ^          ^"
 //   row 10  label row      "   i          j"
 //
 // Modes:
-//   0  normal  -- cell i is the element in hand, cell j the one being
-//                 compared against it, carets rendered
-//   1  match   -- both i and j settled, no carets
-//   2  dim all -- every cell faint, used for the "no pair" state
+//   0  normal:  cell i is the element in hand, cell j the one being
+//               compared against it, carets rendered
+//   1  match:   both i and j settled, no carets
+//   2  dim all: every cell faint, used for the "no pair" state
 //
 // Rows 9 and 10 are blanked on every entry so carets from the
 // previous frame do not linger when i / j advance.
@@ -1660,7 +1651,6 @@ draw_array:
         ldr     x0, =fmt_blank_row
         bl      printf
 
-        // Panel rule.
         mov     w0, 6
         mov     w1, 4
         mov     w2, UI_ROLE_FAINT
@@ -1763,7 +1753,7 @@ da_val_print:
         b       da_val_loop
 da_val_done:
 
-        // Carets and labels -- only in normal mode.
+        // Carets and labels, only in normal mode.
         ldr     w9, [fp, 24]
         cbnz    w9, da_ptr_skip
 
@@ -1819,10 +1809,10 @@ da_ptr_skip:
 
 // draw_hash paints the 16-slot hash table as two rows of eight cells
 // each. Rows 12-16 are ours:
-//   row 12  section label "HASH TABLE ..."
-//   row 13  slot labels 00-07
+//   row 12  section label "hash table ..."
+//   row 13  slot labels  0-7
 //   row 14  slot values  0-7
-//   row 15  slot labels 08-15
+//   row 15  slot labels  8-15
 //   row 16  slot values  8-15
 //
 // An empty slot is a faint dot. A highlighted slot gets a filled
@@ -1961,9 +1951,9 @@ dh_done:
         ret
 
 
-// clear_trace_area draws the "TRACE" header on row 18 and blanks the
-// two narration rows below it (19, 20). Called before each frame's
-// narration is printed so that previous text is wiped first.
+// clear_trace_area draws the "trace" header on row 18 and blanks the
+// two narration rows below it (19, 20). Called before each frame's narration
+// goes down.
 clear_trace_area:
         stp     fp, lr, [sp, -32]!
         mov     fp, sp
@@ -2098,7 +2088,7 @@ run_brute_force:
         bl      th_off
 
         // max = n*(n-1)/2 for the counter line.  Computed once and
-        // stashed in w28 because scratch regs get clobbered by the
+        // stashed in w28 because scratch regs get overwritten by the
         // draw helpers below.
         sub     w9, w20, 1
         mul     w28, w20, w9
@@ -2106,7 +2096,7 @@ run_brute_force:
 
         bl      draw_legend_bf
 
-        // Intro frame: array with no highlights, intro narration.
+        // Intro frame, before any comparison.
         bl      clear_trace_area
         mov     w0, 19
         mov     w1, 6
@@ -2138,9 +2128,9 @@ bf_inner:
         add     w22, w22, 1
 
         // Narration frame. The format string has eight %d slots:
-        // i, j, i, j, a, b, sum, target. The AArch64 variadic ABI
-        // puts the first seven int args in w1-w7 and the eighth on
-        // the stack, so we shove target onto [sp] and keep the rest
+        // i, j, i, j, a, b, sum, target. The calling convention puts
+        // the first seven after the format in w1-w7 and the eighth on
+        // the stack, so we store target at [sp] and keep the rest
         // in registers.
         bl      clear_trace_area
         mov     w0, 19
@@ -2175,7 +2165,7 @@ bf_inner:
         mov     w2, w28
         bl      draw_stats
 
-        // Miss vs match. The helpers clobbered scratch regs, so
+        // Miss vs match. The helpers overwrote scratch regs, so
         // reload arr[i], arr[j], and re-add before comparing.
         ldr     w9,  [x19, w23, SXTW #2]
         ldr     w10, [x19, w24, SXTW #2]
@@ -2439,7 +2429,6 @@ hs_probe_loop:
         cmp     w10, w26
         b.eq    hs_probe_hit
 
-        // Collision: announce, advance, frame.
         bl      clear_trace_area
         mov     w0, 19
         mov     w1, 6
@@ -2545,7 +2534,7 @@ rh_ins_scan:
         cmp     w10, w25
         b.eq    rh_ins_dup
 
-        // Somebody else is here: announce, advance, frame.
+        // Somebody else is in this slot.
         bl      clear_trace_area
         mov     w0, 19
         mov     w1, 6
@@ -2771,7 +2760,7 @@ clear_screen:
         ret
 
 
-// hide_cursor_call sends the DECTCEM hide sequence so the cursor
+// hide_cursor_call sends the escape code that hides the cursor, so it
 // does not blink over the animation.
 hide_cursor_call:
         stp     fp, lr, [sp, -16]!
@@ -2847,8 +2836,8 @@ on_fatal_signal:
         svc     0
 
 
-// move_cursor positions the cursor at (row, col) using a CSI H
-// escape. Rows and columns are 1-indexed, matching the terminal's
+// move_cursor positions the cursor at (row, col) with a cursor-move
+// escape code. Rows and columns are 1-indexed, matching the terminal's
 // own conventions.
 //
 // Input:  w0 = row, w1 = col
@@ -2911,8 +2900,7 @@ th_bold_on:
 
 
 // ui_text is the one way a screen writes a line: park the cursor,
-// take the role, print, and hand the colour back. Almost every draw
-// in the file goes through it.
+// take the role, print, and hand the colour back.
 //
 // Input:  w0 = row, w1 = col, w2 = role, x3 = text
 ui_text:
@@ -3277,8 +3265,8 @@ cib_done:
 
 
 // wait_enter prints the press-enter prompt on the prompt row and
-// blocks until the user hits enter. Every screen that pauses -- an
-// input handler that just saved, a run that just finished -- ends
+// blocks until the user hits enter. Every screen that pauses (an
+// input handler that just saved, a run that just finished) ends
 // here, so the pause is always in the same place.
 wait_enter:
         stp     fp, lr, [sp, -16]!
